@@ -1,61 +1,80 @@
-# Ai Automation Tools
+**English** | [Francais](README.fr.md) | [Espanol](README.es.md) | [Chinese](README.zh-CN.md) | [Japanese](README.ja.md) | [Russian](README.ru.md)
 
-**English** | [Français](README.fr.md) | [Español](README.es.md) | [中文](README.zh-CN.md) | [日本語](README.ja.md) | [Русский](README.ru.md)
+# AI Automation Tools
 
-AI-powered automation — agents, pipelines, no-code flows
+Honest guide to automation platforms and AI-native workflow tools, with **four concrete recipes** you can build. Prices and plans change - this compares what matters structurally and tells you where to verify.
 
-## 🔧 Platforms
-| Tool | Note |
-|---|---|
-| [n8n](https://github.com/n8n-io/n8n) | OSS workflow automation + AI nodes — self-hostable |
-| [Flowise](https://github.com/FlowiseAI/Flowise) | Drag-drop LLM pipelines |
-| [Dify](https://github.com/langgenius/dify) | Full LLM app platform (agents, RAG, workflows) |
-| [Activepieces](https://github.com/activepieces/activepieces) | OSS Zapier alternative |
-| [Zapier AI](https://zapier.com/) | No-code + AI actions |
-| [Make](https://www.make.com/) | Visual scenarios + AI modules |
+## Pick by control and hosting
 
-## 🤖 Agent frameworks
-| Tool | Note |
-|---|---|
-| [CrewAI](https://github.com/crewAIInc/crewAI) | Multi-agent crews |
-| [AutoGen](https://github.com/microsoft/autogen) | Agent conversations |
-| [LangGraph](https://github.com/langchain-ai/langgraph) | Stateful agent graphs |
-| [smolagents](https://github.com/huggingface/smolagents) | HF minimal agents |
+| Tool | Model | Hosting | Strength | Catch |
+|------|-------|---------|----------|-------|
+| **n8n** | node graph, code nodes | cloud or self-host | most flexible, self-hostable, strong for AI agents | source-available (fair-code), not plain open source; you run and secure it |
+| **Zapier** | linear zaps, huge app catalog | cloud only | most integrations, fastest for simple flows | cost scales with task volume; complex logic gets awkward |
+| **Make** | visual scenarios with routing | cloud only | powerful data mapping per credit | operations metering takes time to predict |
+| **Activepieces** | open-source automation | cloud or self-host | permissive license, growing catalog | smaller ecosystem |
+| **Pipedream** | code-first workflows | cloud | developer friendly, real code steps | less visual |
+| **Plain script + cron** | your code | anywhere | free, versioned, testable | you build the plumbing |
 
-## 📄 Document pipelines
-| Tool | Note |
-|---|---|
-| [Docling](https://github.com/docling-project/docling) | PDF/docs → structured data |
-| [Unstructured](https://github.com/Unstructured-IO/unstructured) | Any doc → LLM-ready chunks |
-| [Firecrawl](https://github.com/mendableai/firecrawl) | Web → clean markdown for LLMs |
+The hidden unit that sets your bill: **tasks, operations, credits or executions**. Estimate monthly volume before choosing; a flow that triggers on every email adds up.
 
-## 🏗️ DIY stack
-```
-trigger (cron/webhook) → fetch data → LLM step(s) → validate → act (API/db/notify)
-```
-Start simple: one cron + one LLM call + one action. Agentic can come later.
+Rule: if the automation is one API call and a schedule, write a script. Reach for a platform when you need many integrations, non-developers editing flows, or built-in retries and logs.
 
-## 🔧 Real automation stacks
+## Recipe 1: Lead capture with enrichment
 
-| Need | Tool |
-|---|---|
-| No-code flows | n8n (self-host), Zapier, Make |
-| Agent automations | Flowise, LangFlow |
-| Data pipelines | Airbyte + dbt + LLM steps |
-| Email | Superhuman AI, Shortwave |
-| Meetings | Otter, Fireflies, tl;dv |
-| Scraping+AI | Browse AI, Apify actors |
+1. Trigger: form submission or new row in a sheet.
+2. Normalize and validate email and company (drop obvious spam with a filter node).
+3. Enrich: look up company domain data via an enrichment API.
+4. LLM step: classify intent (buying, support, spam) with a strict JSON output.
+5. Route: high intent creates a CRM record and pings a channel; low intent goes to a nurture list.
+6. Log every decision in a sheet for audit and tuning.
 
-## 💡 High-ROI automations
+Good tools: n8n or Make for branching. Guard: send only needed fields to the LLM, never full personal data you do not need.
 
-1. Inbox triage → draft replies → human approve
-2. Meeting → summary → tasks to tracker
-3. Form submission → enrichment → CRM
-4. Support ticket → classify → route → draft answer
+## Recipe 2: Support triage
 
----
-Maintained by [aixisstudio](https://github.com/aixisstudio) — author of [Wiretap](https://github.com/aixisstudio/Wiretap), the open-source application firewall.
+1. Trigger: new ticket or email.
+2. LLM classifies category and urgency and drafts a reply from your docs (retrieval, see [rag-resources](https://github.com/aixisstudio/rag-resources)).
+3. Confidence below threshold -> human queue with the draft attached.
+4. Confidence above threshold and low risk -> auto-reply, with an unobtrusive disclosure.
+5. Weekly review of misrouted tickets feeds back into the prompt.
 
-## License
+Guard: never auto-send for billing, legal or security topics. Humans approve irreversible actions.
 
-MIT
+## Recipe 3: Content pipeline
+
+1. Trigger: new item in an RSS feed or a scheduled topic list.
+2. Fetch the article text, strip boilerplate.
+3. LLM summarizes with required citations and a length limit.
+4. Human approval step (a message with approve/reject buttons).
+5. Publish approved items to the blog or newsletter draft.
+
+Guard: keep a human in the loop; unreviewed generated content hurts trust and search ranking.
+
+## Recipe 4: Monitoring digest
+
+1. Trigger: daily schedule.
+2. Pull yesterday's errors, uptime checks and key metrics from your tools.
+3. LLM writes a five-line digest: what changed, what is abnormal, what needs action.
+4. Post to chat; escalate to on-call only above explicit thresholds computed in code, not by the model.
+
+Guard: thresholds and alert decisions belong in deterministic code. The model explains; it does not decide whether to wake someone up.
+
+## AI-native options
+
+| Option | Use when |
+|--------|----------|
+| Agent frameworks ([awesome-ai-agents](https://github.com/aixisstudio/awesome-ai-agents)) | the logic needs reasoning loops, not fixed steps |
+| MCP servers ([awesome-mcp-servers](https://github.com/aixisstudio/awesome-mcp-servers)) | you want assistants to operate your tools safely |
+| Platform AI nodes (n8n, Zapier, Make) | AI is one step inside a mostly fixed flow |
+
+## Security checklist for automations
+
+- Store credentials in the platform's secret store, scope tokens to the minimum.
+- Self-hosted? Keep it behind auth and updated; exposed automation servers are a favorite target.
+- Treat inbound data as hostile: a malicious email can try to instruct your LLM step (prompt injection).
+- Give automations their own accounts so a leak has a small blast radius.
+- Watch the traffic: [Wiretap](https://github.com/aixisstudio/Wiretap) shows which hosts your self-hosted automation really talks to.
+
+## Related from aiXis Studio
+
+[llm-api-examples](https://github.com/aixisstudio/llm-api-examples) | [awesome-ai-agents](https://github.com/aixisstudio/awesome-ai-agents) | [ai-automation-tools](https://github.com/aixisstudio/ai-automation-tools) | [llm-app-gallery](https://github.com/aixisstudio/llm-app-gallery) | [awesome-local-llm](https://github.com/aixisstudio/awesome-local-llm) | **[Wiretap](https://github.com/aixisstudio/Wiretap)** - see what your apps send to these APIs.
